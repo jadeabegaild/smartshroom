@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartShroom Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js for Graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Montserrat Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Enhanced Oyster mushroom palette */
+            --primary: #D6C1B1; /* Light mushroom tan */
+            --primary-dark: #c0ab9b; /* Darker shade for hover states */
+            --secondary: #8B786D; /* Medium mushroom brown */
+            --accent: #4D6A6D; /* Complementary blue-green */
+            --accent-light: #5d8286; /* Lighter accent for gradients */
+            --light: #F5F1ED; /* Very light tan */
+            --dark: #3A3238; /* Deep purple-brown */
+            --highlight: #BED3C9; /* Soft sage green */
+            
+            /* New variables for modern design */
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.15);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--light) 0%, var(--highlight) 100%);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--dark);
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+        
+        /* Modern navbar styling */
+        .navbar {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--dark) 100%) !important;
+            box-shadow: var(--shadow-md);
+            padding: 0.5rem 1rem;
+        }
+        
+        .navbar-brand {
+            color: var(--light) !important;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            font-size: 1.4rem;
+        }
+        
+        .navbar-brand i {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-right: 10px;
+            transition: var(--transition);
+        }
+        
+        .navbar-brand:hover i {
+            transform: rotate(-15deg);
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+            transition: var(--transition);
+            position: relative;
+            border-radius: var(--radius);
+            margin: 0 0.2rem;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary) !important;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-link.active {
+            color: var(--primary) !important;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .dropdown-menu {
+            border-radius: var(--radius);
+            border: none;
+            box-shadow: var(--shadow-md);
+            background: white;
+            overflow: hidden;
+        }
+        
+        .dropdown-item {
+            padding: 0.7rem 1.2rem;
+            transition: var(--transition);
+            color: var(--dark);
+            font-weight: 500;
+        }
+        
+        .dropdown-item:hover {
+            background: var(--highlight);
+            color: var(--dark);
+        }
+        
+        .dropdown-item i {
+            margin-right: 8px;
+            color: var(--accent);
+            width: 18px;
+        }
+        
+        /* Dashboard content */
+        .dashboard-container {
+            padding: 2rem 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .dashboard-title {
+            color: var(--dark);
+            font-weight: 700;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+        
+        .dashboard-title i {
+            color: var(--accent);
+            margin-right: 12px;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .last-updated {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .last-updated i {
+            color: var(--accent);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* Modern card styling */
+        .card {
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            border: none;
+            transition: var(--transition);
+            background-color: white;
+            overflow: hidden;
+            height: 100%;
+            position: relative;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 1.2rem 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-header i {
+            margin-right: 10px;
+            color: var(--accent);
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0.5rem 0;
+            line-height: 1.2;
+        }
+        
+        .stat-unit {
+            font-size: 1rem;
+            color: var(--secondary);
+            font-weight: 500;
+        }
+        
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            color: var(--secondary);
+        }
+        
+        .trend-up {
+            color: #28a745;
+        }
+        
+        .trend-down {
+            color: #dc3545;
+        }
+        
+        .stat-trend i {
+            margin-right: 5px;
+        }
+        
+        /* Chart section */
+        .chart-container {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+        
+        .chart-container:hover {
+            box-shadow: var(--shadow-md);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .chart-title {
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+        
+        .chart-title i {
+            color: var(--accent);
+            margin-right: 10px;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .chart-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .chart-btn {
+            background: var(--light);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            color: var(--secondary);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+        
+        .chart-btn:hover {
+            background: var(--highlight);
+            color: var(--dark);
+        }
+        
+        .chart-btn i {
+            margin-right: 5px;
+        }
+        
+        canvas {
+            width: 100% !important;
+            max-height: 300px !important;
+        }
+        
+        /* Enhanced data visualization components */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .gauge-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .gauge-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        .gauge-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+        
+        .gauge-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .gauge-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 0.5rem 0;
+        }
+        
+        .gauge-unit {
+            font-size: 1rem;
+            color: var(--secondary);
+        }
+        
+        .gauge-visual {
+            height: 120px;
+            position: relative;
+            margin: 1rem 0;
+        }
+        
+        .gauge-fill {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            background: linear-gradient(to top, var(--accent), var(--accent-light));
+            border-radius: 4px 4px 0 0;
+            transition: height 1s ease;
+        }
+        
+        .gauge-marks {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 0 10px;
+        }
+        
+        .gauge-mark {
+            height: 1px;
+            background: rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .gauge-mark-label {
+            position: absolute;
+            right: -30px;
+            top: -8px;
+            font-size: 0.7rem;
+            color: var(--secondary);
+        }
+        
+        .optimal-range {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--secondary);
+        }
+        
+        .data-table-container {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .data-table-container h3 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            background-color: var(--light);
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 2px solid var(--highlight);
+        }
+        
+        .data-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--light);
+        }
+        
+        .data-table tr:hover {
+            background-color: rgba(190, 211, 201, 0.1);
+        }
+        
+        /* Status indicator */
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-online {
+            background-color: #28a745;
+        }
+        
+        .status-offline {
+            background-color: #dc3545;
+        }
+        
+        /* Footer */
+        .dashboard-footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* Animation for data updates */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .data-updated {
+            animation: pulse 0.5s ease;
+        }
+        
+        /* Mobile Responsive Adjustments */
+        @media (max-width: 1200px) {
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .dashboard-title {
+                font-size: 1.6rem;
+            }
+            
+            .stat-value {
+                font-size: 2.2rem;
+            }
+            
+            .chart-title {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 1rem 0.75rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .dashboard-title {
+                font-size: 1.5rem;
+            }
+            
+            .stat-value {
+                font-size: 2rem;
+            }
+            
+            .navbar-nav {
+                padding: 1rem 0;
+            }
+            
+            .nav-link {
+                margin: 0.2rem 0;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1.2rem;
+            }
+            
+            .gauge-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .chart-actions {
+                width: 100%;
+                justify-content: flex-end;
+                margin-top: 0.5rem;
+            }
+            
+            .card-header, .card-body {
+                padding: 1rem;
+            }
+            
+            .chart-container, .data-table-container, .gauge-card {
+                padding: 1.2rem;
+            }
+            
+            .gauge-visual {
+                height: 100px;
+            }
+            
+            .gauge-value {
+                font-size: 1.8rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .dashboard-title {
+                font-size: 1.4rem;
+            }
+            
+            .stat-value {
+                font-size: 1.8rem;
+            }
+            
+            .chart-title {
+                font-size: 1.1rem;
+            }
+            
+            .chart-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.85rem;
+            }
+            
+            .gauge-marks {
+                padding: 0 5px;
+            }
+            
+            .gauge-mark-label {
+                right: -25px;
+                font-size: 0.6rem;
+            }
+            
+            .data-table th, .data-table td {
+                padding: 0.5rem;
+            }
+            
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+            
+            .navbar-brand i {
+                font-size: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .dashboard-title {
+                font-size: 1.3rem;
+            }
+            
+            .stat-value {
+                font-size: 1.6rem;
+            }
+            
+            .gauge-title {
+                font-size: 1rem;
+            }
+            
+            .gauge-value {
+                font-size: 1.6rem;
+            }
+            
+            .optimal-range {
+                font-size: 0.8rem;
+            }
+        }
+        
+        /* Print styles */
+        @media print {
+            .navbar, .chart-actions, .dashboard-footer {
+                display: none !important;
+            }
+            
+            body {
+                background: white !important;
+            }
+            
+            .dashboard-container {
+                padding: 0;
+            }
+            
+            .card, .chart-container, .data-table-container, .gauge-card {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#"><i class="fas fa-seedling"></i>SMARTSHROOM</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto"> 
+                    <li class="nav-item"><a class="nav-link active" href="{% url 'dashboard' %}"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'report' %}"><i class="fas fa-file-alt"></i> Report</a></li>
+                    <li class="nav-item"><a class="nav-link " href="{% url 'scan' %}"><i class="fas fa-qrcode"></i> Scan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'remote' %}"><i class="fas fa-wifi"></i> Remote</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> 
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user"></i> Profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title"><i class="fas fa-chart-line"></i>Dashboard</h1>
+            <div class="last-updated">
+                <i class="fas fa-sync-alt"></i>
+                <small class="text-muted">Last updated: <span id="lastUpdateTime">Just now</span></small>
+            </div>
+        </div>
+
+        <!-- Real-time Data -->
+        <div class="stats-grid">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-temperature-high"></i> Temperature
+                </div>
+                <div class="card-body text-center">
+                    <div class="stat-value" id="temperature">--<span class="stat-unit">°C</span></div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-tint"></i> Humidity
+                </div>
+                <div class="card-body text-center">
+                    <div class="stat-value" id="humidity">--<span class="stat-unit">%</span></div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-weight-hanging"></i> Total Harvest
+                </div>
+                <div class="card-body text-center">
+                    <div class="stat-value" id="totalHarvest">--<span class="stat-unit">kg</span></div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-shield-alt"></i> System Status
+                </div>
+                <div class="card-body text-center">
+                    <div class="stat-value"><span class="status-indicator status-online"></span>Online</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-check-circle trend-up"></i> <span>All systems normal</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Data Visualization Section -->
+        <div class="gauge-container">
+            <div class="gauge-card">
+                <div class="gauge-title">
+                    <i class="fas fa-temperature-high"></i> Temperature
+                </div>
+                <div class="gauge-visual">
+                    <div class="gauge-marks">
+                        <div class="gauge-mark"><span class="gauge-mark-label">0°C</span></div>
+                        <div class="gauge-mark"><span class="gauge-mark-label">10°C</span></div>
+                        <div class="gauge-mark"><span class="gauge-mark-label">20°C</span></div>
+                        <div class="gauge-mark"><span class="gauge-mark-label">30°C</span></div>
+                        <div class="gauge-mark"><span class="gauge-mark-label">40°C</span></div>
+                    </div>
+                    <div class="gauge-fill" id="temperature-gauge" style="height: 0%"></div>
+                </div>
+                <div class="gauge-value" id="temperature-gauge-value">--</div>
+                <div class="optimal-range">Optimal: 20-25°C</div>
+            </div>
+            
+            <div class="gauge-card">
+                <div class="gauge-title">
+                    <i class="fas fa-tint"></i> Humidity
+                </div>
+                <div class="gauge-visual">
+                    <div class="gauge-marks">
+                        <div class="gauge-mark"><span class="gauge-mark-label">0%</span></div>
+                        <div class="gauge-mark"><span class="gauge-mark-label">25%</span></div>
+                        <div class="gauge-mark"><span class="gauge-mark-label">50%</span></div>
+                        <div class="gauge-mark"><span class="gauge-mark-label">75%</span></div>
+                        <div class="gauge-mark"><span class="gauge-mark-label">100%</span></div>
+                    </div>
+                    <div class="gauge-fill" id="humidity-gauge" style="height: 0%"></div>
+                </div>
+                <div class="gauge-value" id="humidity-gauge-value">--</div>
+                <div class="optimal-range">Optimal: 80-90%</div>
+            </div>
+        </div>
+
+        <!-- Harvest Data Graph -->
+        <div class="chart-container">
+            <div class="chart-header">
+                <h2 class="chart-title"><i class="fas fa-chart-area"></i> Oyster Mushroom Harvest Trend</h2>
+                <div class="chart-actions">
+                    <button class="chart-btn" onclick="exportChartData()"><i class="fas fa-download"></i> Export</button>
+                    <button class="chart-btn" onclick="toggleChartView()"><i class="fas fa-exchange-alt"></i> Toggle View</button>
+                </div>
+            </div>
+            <canvas id="harvestChart"></canvas>
+        </div>
+
+        <!-- Recent Harvest Data Table -->
+        <div class="data-table-container">
+            <h3><i class="fas fa-table"></i> Recent Harvest Data</h3>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Harvest (kg)</th>
+                            <th>Growth Rate</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="harvestTableBody">
+                        <tr>
+                            <td colspan="4" class="text-center">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+        <p>SmartShroom Dashboard &copy; 2023 | Real-time Mushroom Farming Analytics</p>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Update last updated time
+        function updateLastUpdatedTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('lastUpdateTime').textContent = timeString;
+        }
+        
+        // Initialize the chart with configuration
+        let ctx = document.getElementById('harvestChart').getContext('2d');
+        let harvestChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [], // Dates will be populated dynamically
+                datasets: [{
+                    label: 'Harvest (kg)',
+                    data: [], // Harvest amounts will be populated dynamically
+                    borderColor: '#4D6A6D', // Accent color
+                    backgroundColor: 'rgba(190, 211, 201, 0.2)', // Light highlight color
+                    tension: 0.4, // Smooth curve
+                    borderWidth: 2,
+                    pointBackgroundColor: '#8B786D', // Secondary color
+                    pointBorderColor: 'white',
+                    pointHoverRadius: 6,
+                    fill: true // Fill area under the line
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Harvest Amount (kg)',
+                            font: {
+                                family: 'Montserrat'
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(214, 193, 177, 0.2)' // Very light primary color
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Date',
+                            font: {
+                                family: 'Montserrat'
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(214, 193, 177, 0.2)' // Very light primary color
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: 'rgba(58, 50, 56, 0.8)', // Dark color
+                        titleColor: 'white',
+                        bodyColor: 'white',
+                        titleFont: {
+                            family: 'Montserrat'
+                        },
+                        bodyFont: {
+                            family: 'Montserrat'
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Harvest Trends',
+                        color: '#8B786D', // Secondary color
+                        font: {
+                            size: 16,
+                            family: 'Montserrat',
+                            weight: 'bold'
+                        }
+                    },
+                    legend: {
+                        labels: {
+                            font: {
+                                family: 'Montserrat'
+                            }
+                        }
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    axis: 'x',
+                    intersect: false
+                }
+            }
+        });
+        
+        // Toggle between line and bar chart
+        function toggleChartView() {
+            if (harvestChart.config.type === 'line') {
+                harvestChart.config.type = 'bar';
+                harvestChart.config.data.datasets[0].backgroundColor = 'rgba(77, 106, 109, 0.7)';
+            } else {
+                harvestChart.config.type = 'line';
+                harvestChart.config.data.datasets[0].backgroundColor = 'rgba(190, 211, 201, 0.2)';
+            }
+            harvestChart.update();
+        }
+        
+        // Export chart data as CSV
+        function exportChartData() {
+            const labels = harvestChart.data.labels;
+            const data = harvestChart.data.datasets[0].data;
+            
+            if (labels.length === 0) {
+                alert('No data available to export');
+                return;
+            }
+            
+            let csvContent = "Date,Harvest (kg)\n";
+            labels.forEach((label, i) => {
+                csvContent += `${label},${data[i]}\n`;
+            });
+            
+            const encodedUri = encodeURI("data:text/csv;charset=utf-8," + csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "harvest_data.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Update gauge visualization
+        function updateGauges(temperature, humidity) {
+            // Temperature gauge (0-40°C range)
+            const tempHeight = Math.min(Math.max((temperature / 40) * 100, 0), 100);
+            document.getElementById('temperature-gauge').style.height = `${tempHeight}%`;
+            document.getElementById('temperature-gauge-value').textContent = `${temperature}°C`;
+            
+            // Humidity gauge (0-100% range)
+            const humidityHeight = Math.min(Math.max(humidity, 0), 100);
+            document.getElementById('humidity-gauge').style.height = `${humidityHeight}%`;
+            document.getElementById('humidity-gauge-value').textContent = `${humidity}%`;
+            
+            // Change gauge color based on optimal ranges
+            const tempGauge = document.getElementById('temperature-gauge');
+            const humidityGauge = document.getElementById('humidity-gauge');
+            
+            if (temperature >= 20 && temperature <= 25) {
+                tempGauge.style.background = 'linear-gradient(to top, #28a745, #20c997)'; // Green for optimal
+            } else {
+                tempGauge.style.background = 'linear-gradient(to top, var(--accent), var(--accent-light))'; // Default
+            }
+            
+            if (humidity >= 80 && humidity <= 90) {
+                humidityGauge.style.background = 'linear-gradient(to top, #28a745, #20c997)'; // Green for optimal
+            } else {
+                humidityGauge.style.background = 'linear-gradient(to top, var(--accent), var(--accent-light))'; // Default
+            }
+        }
+        
+        function fetchHarvestData() {
+            fetch('{% url "get_harvest_data" %}')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log("API Response:", data);
+                
+                    if (data.harvest && data.harvest.length > 0) {
+                        // Sort data by date from newest to oldest
+                        const sortedHarvest = data.harvest.sort((a, b) => 
+                            new Date(b.date) - new Date(a.date)
+                        );
+                
+                        // Prepare data for chart
+                        const labels = sortedHarvest.map(item => item.date);
+                        const values = sortedHarvest.map(item => item.kilograms);
+                
+                        // Update the chart
+                        harvestChart.data.labels = labels;
+                        harvestChart.data.datasets[0].data = values;
+                        harvestChart.update();
+                
+                        // Update Total Harvest Display
+                        let totalHarvestElement = document.getElementById('totalHarvest');
+                        if (totalHarvestElement) {
+                            totalHarvestElement.textContent = `${data.total_harvest.toFixed(2)}`;
+                            totalHarvestElement.classList.add('data-updated');
+                            setTimeout(() => {
+                                totalHarvestElement.classList.remove('data-updated');
+                            }, 500);
+                        }
+                
+                        // Update the table
+                        let tableBody = document.getElementById("harvestTableBody");
+                        if (tableBody) {
+                            tableBody.innerHTML = ""; // Clear existing rows
+                            
+                            // Show only the 5 most recent entries
+                            const recentHarvest = sortedHarvest.slice(0, 5);
+                            
+                            recentHarvest.forEach((item, index) => {
+                                // Calculate growth rate compared to previous entry if available
+                                let growthRate = "N/A";
+                                if (index > 0) {
+                                    const prevValue = sortedHarvest[index].kilograms;
+                                    const currentValue = sortedHarvest[index-1].kilograms;
+                                    if (prevValue > 0) {
+                                        const rate = ((currentValue - prevValue) / prevValue) * 100;
+                                        growthRate = `${rate > 0 ? '+' : ''}${rate.toFixed(1)}%`;
+                                    }
+                                }
+                                
+                                // Determine status based on growth
+                                let status = "Steady";
+                                let statusClass = "text-primary";
+                                if (growthRate !== "N/A") {
+                                    const rateValue = parseFloat(growthRate);
+                                    if (rateValue > 5) {
+                                        status = "Rapid Growth";
+                                        statusClass = "text-success";
+                                    } else if (rateValue < -5) {
+                                        status = "Declining";
+                                        statusClass = "text-danger";
+                                    }
+                                }
+                                
+                                let row = `<tr>
+                                    <td>${item.date}</td>
+                                    <td>${item.kilograms.toFixed(2)}</td>
+                                    <td>${growthRate}</td>
+                                    <td class="${statusClass}">${status}</td>
+                                </tr>`;
+                                tableBody.innerHTML += row;
+                            });
+                        }
+                    } else {
+                        console.warn("No harvest data available.");
+                    }
+                    
+                    // Update the last updated time
+                    updateLastUpdatedTime();
+                })
+                .catch(error => {
+                    console.error('Error fetching harvest data:', error);
+                });
+        }
+        // Fetch on page load & update every 5 minutes
+        fetchHarvestData();
+        setInterval(fetchHarvestData, 300000); // 300000 ms = 5 minutes
+
+
+        function fetchSensorData() {
+            fetch("/get-sensor-data/")
+              .then((response) => response.json())
+              .then((data) => {
+                const tempElement = document.getElementById("temperature");
+                const humidityElement = document.getElementById("humidity");
+                
+                const temperature = (data.temperature !== undefined && data.temperature !== null ? data.temperature : "--");
+                const humidity = (data.humidity !== undefined && data.humidity !== null ? data.humidity : "--");
+                
+                tempElement.textContent = temperature;
+                humidityElement.textContent = humidity;
+                
+                // Update gauge visualization
+                if (temperature !== "--" && humidity !== "--") {
+                    updateGauges(parseFloat(temperature), parseFloat(humidity));
+                }
+                
+                // Add animation for data updates
+                tempElement.classList.add('data-updated');
+                humidityElement.classList.add('data-updated');
+                
+                setTimeout(() => {
+                    tempElement.classList.remove('data-updated');
+                    humidityElement.classList.remove('data-updated');
+                }, 500);
+                
+                // Update the last updated time
+                updateLastUpdatedTime();
+              })
+              .catch((error) => {
+                console.error("Error fetching sensor data:", error);
+                document.getElementById("temperature").textContent = "--";
+                document.getElementById("humidity").textContent = "--";
+              });
+        }
+        
+        // Fetch every 5 seconds
+        fetchSensorData(); // initial fetch
+        setInterval(fetchSensorData, 5000);
+
+        // Initialize last updated time
+        updateLastUpdatedTime();
+        
+        // Handle window resize for better responsiveness
+        window.addEventListener('resize', function() {
+            harvestChart.resize();
+        });
+    </script>
+
+</body>
+</html>
